@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Is het Mexicano Donderdag?</title>
-<meta name="description" content="Is het vandaag Mexicano Donderdag? En zo niet, hoe lang nog?">
+<title>Is het mexicano donderdag?</title>
+<meta name="description" content="Is het vandaag mexicano donderdag? En zo niet, hoe lang nog?">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌶️</text></svg>">
 <style>
   :root {
@@ -62,7 +62,7 @@
 </head>
 <body>
 <div class="flag"></div>
-<h1>Is het Mexicano Donderdag?</h1>
+<h1>Is het mexicano donderdag?</h1>
 <div id="answer">…</div>
 <p id="sub"></p>
 <div id="timer">
@@ -114,9 +114,9 @@
     $('answer').textContent = isThursday ? 'JA!' : 'NEE.';
     $('answer').className = isThursday ? 'yes' : 'no';
     $('sub').textContent = isThursday
-      ? 'Het is Mexicano Donderdag. Nog over:'
-      : (dow === 3 ? 'Morgen! Nog even volhouden:' : 'Mexicano Donderdag begint over:');
-    document.title = isThursday ? 'JA! Mexicano Donderdag' : 'Is het Mexicano Donderdag?';
+      ? 'Het is mexicano donderdag. Nog over:'
+      : (dow === 3 ? 'Morgen! Nog even volhouden:' : 'Nog even wachten op mexicano donderdag:');
+    document.title = isThursday ? 'JA! Het is mexicano donderdag' : 'Is het mexicano donderdag?';
 
     $('d').textContent = Math.floor(left / 86400);
     $('h').textContent = pad(Math.floor(left / 3600) % 24);
