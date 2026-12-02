@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is het Mexicano Donderdag?</title>
+<meta name="description" content="Is het vandaag Mexicano Donderdag? En zo niet, hoe lang nog?">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌶️</text></svg>">
+<style>
+  :root {
+    --green: #006847;
+    --red: #ce1126;
+    --cream: #fff8ec;
+    --ink: #1d1d1b;
+    --muted: #6b6b66;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+  .flag {
+    position: fixed; inset: 0 0 auto 0; height: 10px;
+    background: linear-gradient(90deg, var(--green) 33.3%, #fff 33.3% 66.6%, var(--red) 66.6%);
+  }
+  h1 {
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  #answer {
+    font-size: clamp(6rem, 28vw, 16rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  #answer.yes { color: var(--green); animation: bounce 0.9s ease-in-out infinite alternate; }
+  #answer.no  { color: var(--red); }
+  @keyframes bounce { to { transform: translateY(-12px) rotate(-3deg); } }
+  #sub { margin-top: 1.5rem; font-size: clamp(1rem, 3.5vw, 1.4rem); color: var(--muted); }
+  #timer {
+    margin-top: 0.75rem;
+    display: flex; gap: clamp(0.5rem, 3vw, 1.5rem); justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit { min-width: 3.5ch; }
+  .unit b { display: block; font-size: clamp(2rem, 9vw, 4rem); font-weight: 800; }
+  .unit span { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  footer { position: fixed; bottom: 12px; font-size: 0.8rem; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { #answer.yes { animation: none; } }
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<h1>Is het Mexicano Donderdag?</h1>
+<div id="answer">…</div>
+<p id="sub"></p>
+<div id="timer">
+  <div class="unit"><b id="d">0</b><span>dagen</span></div>
+  <div class="unit"><b id="h">00</b><span>uur</span></div>
+  <div class="unit"><b id="m">00</b><span>min</span></div>
+  <div class="unit"><b id="s">00</b><span>sec</span></div>
+</div>
+<footer>Tijdzone: Europe/Amsterdam</footer>
+
+<script>
+  const TZ = 'Europe/Amsterdam';
+  const THURSDAY = 4; // 0 = zondag
+
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TZ, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+
+  // Amsterdam wall-clock time for an instant, expressed as a UTC timestamp.
+  function wall(ms) {
+    const p = Object.fromEntries(fmt.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  }
+
+  // Real instant at which Amsterdam reaches the given wall-clock time (DST-safe).
+  function instantFor(wallMs) {
+    let guess = wallMs - (wall(wallMs) - wallMs);
+    guess = wallMs - (wall(guess) - guess);
+    return guess;
+  }
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+
+  function tick() {
+    const now = Date.now();
+    const w = new Date(wall(now));
+    const dow = w.getUTCDay();
+    const midnight = Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate());
+    const isThursday = dow === THURSDAY;
+
+    // Target: end of Thursday if it's Thursday, otherwise start of next Thursday.
+    const daysAhead = isThursday ? 1 : (THURSDAY - dow + 7) % 7;
+    const target = instantFor(midnight + daysAhead * 86400000);
+    const left = Math.max(0, Math.floor((target - now) / 1000));
+
+    $('answer').textContent = isThursday ? 'JA!' : 'NEE.';
+    $('answer').className = isThursday ? 'yes' : 'no';
+    $('sub').textContent = isThursday
+      ? 'Het is Mexicano Donderdag. Nog over:'
+      : (dow === 3 ? 'Morgen! Nog even volhouden:' : 'Mexicano Donderdag begint over:');
+    document.title = isThursday ? 'JA! Mexicano Donderdag' : 'Is het Mexicano Donderdag?';
+
+    $('d').textContent = Math.floor(left / 86400);
+    $('h').textContent = pad(Math.floor(left / 3600) % 24);
+    $('m').textContent = pad(Math.floor(left / 60) % 60);
+    $('s').textContent = pad(left % 60);
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
