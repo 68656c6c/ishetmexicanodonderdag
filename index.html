@@ -48,6 +48,7 @@
   #answer.no  { color: var(--red); }
   @keyframes bounce { to { transform: translateY(-12px) rotate(-3deg); } }
   #sub { margin-top: 1.5rem; font-size: clamp(1rem, 3.5vw, 1.4rem); color: var(--muted); }
+  #timer[hidden], .unit[hidden] { display: none; }
   #timer {
     margin-top: 0.75rem;
     display: flex; gap: clamp(0.5rem, 3vw, 1.5rem); justify-content: center;
@@ -106,18 +107,24 @@
     const midnight = Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate());
     const isThursday = dow === THURSDAY;
 
-    // Target: end of Thursday if it's Thursday, otherwise start of next Thursday.
-    const daysAhead = isThursday ? 1 : (THURSDAY - dow + 7) % 7;
-    const target = instantFor(midnight + daysAhead * 86400000);
+    const FRITUUR = (11 * 60 + 45) * 60000; // 11:45, Sander vertrekt naar de frituurboer
+
+    // Thursday: count down to 11:45. Other days: count down to next Thursday 00:00.
+    const target = isThursday
+      ? instantFor(midnight + FRITUUR)
+      : instantFor(midnight + ((THURSDAY - dow + 7) % 7) * 86400000);
     const left = Math.max(0, Math.floor((target - now) / 1000));
+    const sanderGone = isThursday && left === 0;
 
     $('answer').textContent = isThursday ? 'JA!' : 'NEE.';
     $('answer').className = isThursday ? 'yes' : 'no';
     $('sub').textContent = isThursday
-      ? 'Het is mexicano donderdag. Nog over:'
+      ? (sanderGone ? 'Sander is richting de frituurboer. 🍟' : 'Sander vertrekt naar de frituurboer over:')
       : (dow === 3 ? 'Morgen! Nog even volhouden:' : 'Nog even wachten op mexicano donderdag:');
     document.title = isThursday ? 'JA! Het is mexicano donderdag' : 'Is het mexicano donderdag?';
 
+    $('timer').hidden = sanderGone;
+    $('d').parentElement.hidden = isThursday;
     $('d').textContent = Math.floor(left / 86400);
     $('h').textContent = pad(Math.floor(left / 3600) % 24);
     $('m').textContent = pad(Math.floor(left / 60) % 60);
