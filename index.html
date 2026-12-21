@@ -40,6 +40,8 @@
     --flag-white: #ffffff;
     --flag-blue: #21468b;
     --flag-shadow: rgb(60 40 10 / 0.28);
+    --snow: #a9c3d6;
+    --hat-line: #cdbfa8;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -56,6 +58,8 @@
       --flag-white: #f3efe6;
       --flag-blue: #3a66bd;
       --flag-shadow: rgb(0 0 0 / 0.5);
+      --snow: #9fb8c2;
+      --hat-line: #a9b5ac;
     }
   }
 
@@ -114,6 +118,21 @@
   #answer.no  { color: var(--no); --shade: var(--no-shade); }
   @keyframes bounce { from { transform: rotate(-1deg); } to { transform: translateY(-12px) rotate(-3deg); } }
 
+  /* Winter extras, only shown in season (see script). */
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  #snow[hidden], #hat[hidden] { display: none; }
+  #answer { position: relative; }
+  #answer:has(#hat:not([hidden])) { margin-top: 0.36em; }
+  #hat {
+    position: absolute;
+    width: 0.56em;
+    height: auto;
+    overflow: visible;
+    transform: rotate(-12deg);
+  }
+  #answer.no #hat { left: -0.1em; top: -0.2em; }
+  #answer.yes #hat { left: 0.2em; top: -0.2em; }
+
   #sub { font-size: clamp(1.1rem, 3.2vw, 1.4rem); text-wrap: balance; }
   #timer[hidden], .unit[hidden] { display: none; }
   #timer { display: flex; justify-content: center; margin-top: 1rem; }
@@ -131,6 +150,12 @@
 
   @media (max-height: 480px) {
     main { padding-block: 0; }
+    h1 { font-size: 1.25rem; }
+    #answer { font-size: 25vh; }
+    #sub { font-size: 1.1rem; }
+    #timer { margin-top: 0.4rem; }
+    .unit b { font-size: 2rem; }
+    footer { padding: 8px; }
     .slinger svg { width: 80px; }
   }
 
@@ -168,6 +193,7 @@
     </symbol>
   </defs>
 </svg>
+<canvas id="snow" aria-hidden="true" hidden></canvas>
 <div class="slinger" aria-hidden="true">
   <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
   <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
@@ -193,7 +219,14 @@
 </div>
 <main>
   <h1>Is het mexicano donderdag?</h1>
-  <div id="answer">…</div>
+  <div id="answer"><span id="word">…</span><svg id="hat" viewBox="0 0 100 74" aria-hidden="true" hidden>
+    <path fill="#d3202f" d="M18 58C20 30 36 6 60 6C82 6 96 22 97 42C88 32 80 30 74 31C80 40 83 48 84 58Z"/>
+    <path fill="none" stroke="#9c1220" stroke-width="3" stroke-linecap="round" d="M74 31C70 26 64 23 58 23"/>
+    <g fill="#fff" stroke="var(--hat-line)" stroke-width="1.5">
+      <circle cx="95" cy="46" r="9"/>
+      <rect x="9" y="52" width="84" height="19" rx="9.5"/>
+    </g>
+  </svg></div>
   <p id="sub"></p>
   <div id="timer" role="timer">
     <div class="unit"><b id="d">0</b><span>dagen</span></div>
@@ -230,6 +263,64 @@
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
 
+  const canvas = $('snow');
+  const ctx = canvas.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  let flakes = [], snowing = false, frame = 0, last = 0;
+
+  function layoutSnow() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(160, Math.round(innerWidth * innerHeight / 7000));
+    // Positions are fractions of the window, so resizing keeps the flakes in place.
+    while (flakes.length < count) {
+      const depth = Math.random();
+      flakes.push({ x: Math.random(), y: Math.random(), r: 1.2 + depth * 2.6, speed: 18 + depth * 38, phase: Math.random() * 6.28 });
+    }
+    flakes.length = count;
+    drawSnow();
+  }
+
+  function drawSnow() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--snow');
+    for (const f of flakes) {
+      ctx.globalAlpha = 0.35 + f.r / 7;
+      ctx.beginPath();
+      ctx.arc(f.x * innerWidth + Math.sin(f.phase) * 14, f.y * (innerHeight + 10) - 5, f.r, 0, 7);
+      ctx.fill();
+    }
+  }
+
+  function fall(t) {
+    const dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    for (const f of flakes) {
+      f.phase += dt * 0.8;
+      f.y += f.speed * dt / innerHeight;
+      if (f.y > 1) { f.y = 0; f.x = Math.random(); }
+    }
+    drawSnow();
+    frame = requestAnimationFrame(fall);
+  }
+
+  function setSnow(on) {
+    if (on === snowing) return;
+    snowing = on;
+    canvas.hidden = !on;
+    cancelAnimationFrame(frame);
+    if (!on) return;
+    layoutSnow();
+    if (!calm.matches) frame = requestAnimationFrame(fall); // reduced motion: flakes hang still
+  }
+
+  addEventListener('resize', () => { if (snowing) layoutSnow(); });
+  dark.addEventListener('change', () => { if (snowing) drawSnow(); });
+  calm.addEventListener('change', () => { if (snowing) { setSnow(false); setSnow(true); } });
+
   function tick() {
     const now = Date.now();
     const w = new Date(wall(now));
@@ -246,12 +337,18 @@
     const left = Math.max(0, Math.floor((target - now) / 1000));
     const sanderGone = isThursday && left === 0;
 
-    $('answer').textContent = isThursday ? 'JA!' : 'NEE.';
+    $('word').textContent = isThursday ? 'JA!' : 'NEE.';
     $('answer').className = isThursday ? 'yes' : 'no';
     $('sub').textContent = isThursday
       ? (sanderGone ? 'Sander is richting de frituurboer. 🍟' : 'Sander vertrekt naar de frituurboer over:')
       : (dow === 3 ? 'Morgen! Nog even volhouden:' : 'Nog even wachten op mexicano donderdag:');
     document.title = isThursday ? 'JA! Het is mexicano donderdag' : 'Is het mexicano donderdag?';
+
+    // Snow and santa hat: 1 December up to and including 6 January.
+    const month = w.getUTCMonth();
+    const festive = month === 11 || (month === 0 && w.getUTCDate() <= 6);
+    $('hat').toggleAttribute('hidden', !festive); // SVG has no .hidden property
+    setSnow(festive);
 
     $('timer').hidden = sanderGone;
     $('d').parentElement.hidden = isThursday;
