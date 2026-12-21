@@ -6,72 +6,202 @@
 <title>Is het mexicano donderdag?</title>
 <meta name="description" content="Is het vandaag mexicano donderdag? En zo niet, hoe lang nog?">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌶️</text></svg>">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fff8ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1c18" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/bowlby-one-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root {
-    --green: #006847;
-    --red: #ce1126;
-    --cream: #fff8ec;
-    --ink: #1d1d1b;
-    --muted: #6b6b66;
+  @font-face {
+    font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap;
+    src: url("fonts/atkinson-hyperlegible-400.woff2") format("woff2");
   }
+  @font-face {
+    font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap;
+    src: url("fonts/atkinson-hyperlegible-700.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Bowlby One"; font-weight: 400; font-display: swap;
+    src: url("fonts/bowlby-one-400.woff2") format("woff2");
+  }
+
+  :root {
+    color-scheme: light dark;
+    --bg: #fff8ec;
+    --ink: #1d1d1b;
+    --muted: #63635d;
+    --rule: #e3d8c4;
+    --string: #8d8471;
+    --yes: #006847;
+    --yes-shade: #a9d3bd;
+    --no: #ce1126;
+    --no-shade: #f5c0b8;
+    --flag-red: #ae1c28;
+    --flag-white: #ffffff;
+    --flag-blue: #21468b;
+    --flag-shadow: rgb(60 40 10 / 0.28);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1c18;
+      --ink: #f6efe1;
+      --muted: #a9b5ac;
+      --rule: #2b3d36;
+      --string: #6f8279;
+      --yes: #35c78a;
+      --yes-shade: #0d5038;
+      --no: #ff5c5f;
+      --no-shade: #6b1a24;
+      --flag-red: #c62b38;
+      --flag-white: #f3efe6;
+      --flag-blue: #3a66bd;
+      --flag-shadow: rgb(0 0 0 / 0.5);
+    }
+  }
+
   * { box-sizing: border-box; margin: 0; }
-  html, body { height: 100%; }
   body {
-    background: var(--cream);
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--bg);
     color: var(--ink);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+    line-height: 1.4;
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+  /* Papel picado: every sheet is a Dutch flag. */
+  .slinger {
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    padding-bottom: 12px;
+  }
+  .slinger svg {
+    flex: none;
+    width: clamp(96px, 13vw, 150px);
+    height: auto;
+    overflow: visible;
+  }
+  .sheet {
+    filter: drop-shadow(0 2px 2px var(--flag-shadow));
+    transform-origin: 60px 8px;
+    animation: sway 5s ease-in-out infinite alternate;
+  }
+  .slinger svg:nth-child(2n) .sheet { animation-duration: 6.2s; animation-delay: -2s; }
+  .slinger svg:nth-child(3n) .sheet { animation-duration: 5.6s; animation-delay: -3.5s; }
+  @keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+
+  main {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    padding: 16px;
-    overflow-x: hidden;
+    padding: 24px 16px;
   }
-  .flag {
-    position: fixed; inset: 0 0 auto 0; height: 12px;
-    background: linear-gradient(180deg, #ae1c28 33.3%, #fff 33.3% 66.6%, #21468b 66.6%);
-  }
-  h1 {
-    font-size: clamp(1.1rem, 3vw, 1.6rem);
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 1rem;
-  }
+  h1 { font-size: clamp(1.25rem, 3.4vw, 1.75rem); font-weight: 700; text-wrap: balance; }
   #answer {
-    font-size: clamp(6rem, 28vw, 16rem);
-    font-weight: 900;
+    margin: 0.12em 0 0.2em;
+    font-family: "Bowlby One", "Arial Black", system-ui, sans-serif;
+    font-size: clamp(4.5rem, min(33vw, 32vh), 15rem);
     line-height: 1;
-    letter-spacing: -0.04em;
+    text-shadow: 0.006em 0.006em 0 var(--shade), 0.012em 0.012em 0 var(--shade), 0.018em 0.018em 0 var(--shade), 0.024em 0.024em 0 var(--shade), 0.030em 0.030em 0 var(--shade), 0.036em 0.036em 0 var(--shade), 0.042em 0.042em 0 var(--shade), 0.048em 0.048em 0 var(--shade), 0.054em 0.054em 0 var(--shade), 0.060em 0.060em 0 var(--shade), 0.066em 0.066em 0 var(--shade);
   }
-  #answer.yes { color: var(--green); animation: bounce 0.9s ease-in-out infinite alternate; }
-  #answer.no  { color: var(--red); }
-  @keyframes bounce { to { transform: translateY(-12px) rotate(-3deg); } }
-  #sub { margin-top: 1.5rem; font-size: clamp(1rem, 3.5vw, 1.4rem); color: var(--muted); }
+  #answer.yes { color: var(--yes); --shade: var(--yes-shade); animation: bounce 0.9s ease-in-out infinite alternate; }
+  #answer.no  { color: var(--no); --shade: var(--no-shade); }
+  @keyframes bounce { from { transform: rotate(-1deg); } to { transform: translateY(-12px) rotate(-3deg); } }
+
+  #sub { font-size: clamp(1.1rem, 3.2vw, 1.4rem); text-wrap: balance; }
   #timer[hidden], .unit[hidden] { display: none; }
-  #timer {
-    margin-top: 0.75rem;
-    display: flex; gap: clamp(0.5rem, 3vw, 1.5rem); justify-content: center;
+  #timer { display: flex; justify-content: center; margin-top: 1rem; }
+  .unit { width: clamp(4rem, 20vw, 7.5rem); }
+  .unit:not([hidden]) ~ .unit { border-left: 2px solid var(--rule); }
+  .unit b {
+    display: block;
+    font-size: clamp(2.25rem, 9vw, 4rem);
+    line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
-  .unit { min-width: 3.5ch; }
-  .unit b { display: block; font-size: clamp(2rem, 9vw, 4rem); font-weight: 800; }
-  .unit span { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
-  footer { position: fixed; bottom: 12px; font-size: 0.8rem; color: var(--muted); }
-  @media (prefers-reduced-motion: reduce) { #answer.yes { animation: none; } }
+  .unit span { font-size: 1rem; color: var(--muted); }
+
+  footer { padding: 16px; font-size: 0.95rem; color: var(--muted); }
+
+  @media (max-height: 480px) {
+    main { padding-block: 0; }
+    .slinger svg { width: 80px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #answer.yes, .sheet { animation: none; }
+  }
 </style>
 </head>
 <body>
-<div class="flag"></div>
-<h1>Is het mexicano donderdag?</h1>
-<div id="answer">…</div>
-<p id="sub"></p>
-<div id="timer">
-  <div class="unit"><b id="d">0</b><span>dagen</span></div>
-  <div class="unit"><b id="h">00</b><span>uur</span></div>
-  <div class="unit"><b id="m">00</b><span>min</span></div>
-  <div class="unit"><b id="s">00</b><span>sec</span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <mask id="cut">
+      <!-- White stays, black is cut out of the paper. -->
+      <path fill="#fff" d="M6 8H114V84a9 9 0 0 1-18 0a9 9 0 0 1-18 0a9 9 0 0 1-18 0a9 9 0 0 1-18 0a9 9 0 0 1-18 0a9 9 0 0 1-18 0Z"/>
+      <g fill="#000">
+        <g id="petals">
+          <ellipse cx="60" cy="35" rx="4" ry="7.5"/>
+          <ellipse cx="60" cy="59" rx="4" ry="7.5"/>
+          <ellipse cx="48" cy="47" rx="7.5" ry="4"/>
+          <ellipse cx="72" cy="47" rx="7.5" ry="4"/>
+        </g>
+        <use href="#petals" transform="rotate(45 60 47) translate(60 47) scale(.8) translate(-60 -47)"/>
+        <path d="M24 39l6 8-6 8-6-8ZM96 39l6 8-6 8-6-8Z"/>
+        <path d="M24 17l4 4-4 4-4-4ZM42 17l4 4-4 4-4-4ZM78 17l4 4-4 4-4-4ZM96 17l4 4-4 4-4-4Z"/>
+        <circle cx="15" cy="82" r="3"/><circle cx="33" cy="82" r="3"/><circle cx="51" cy="82" r="3"/>
+        <circle cx="69" cy="82" r="3"/><circle cx="87" cy="82" r="3"/><circle cx="105" cy="82" r="3"/>
+      </g>
+    </mask>
+    <symbol id="vlag" viewBox="0 0 120 96">
+      <g mask="url(#cut)">
+        <rect width="120" height="34" fill="var(--flag-red)"/>
+        <rect y="34" width="120" height="26" fill="var(--flag-white)"/>
+        <rect y="60" width="120" height="36" fill="var(--flag-blue)"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<div class="slinger" aria-hidden="true">
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
+  <svg viewBox="0 0 120 96"><path d="M0 8H120" stroke="var(--string)" stroke-width="2"/><g class="sheet"><use href="#vlag" width="120" height="96"/></g></svg>
 </div>
+<main>
+  <h1>Is het mexicano donderdag?</h1>
+  <div id="answer">…</div>
+  <p id="sub"></p>
+  <div id="timer" role="timer">
+    <div class="unit"><b id="d">0</b><span>dagen</span></div>
+    <div class="unit"><b id="h">00</b><span>uur</span></div>
+    <div class="unit"><b id="m">00</b><span>min</span></div>
+    <div class="unit"><b id="s">00</b><span>sec</span></div>
+  </div>
+</main>
 <footer>Tijdzone: Europe/Amsterdam</footer>
 
 <script>
